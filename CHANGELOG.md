@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+- Use Harbor 2.3.0 color tokens for the task panel and board badge, with the
+  existing colors as fallbacks. Keep the sitewide badge stylesheet within 1.5 KB.
+
 ## 1.0.1 — 2026-11-22
 
 - Board badge loads every time block on the board in one query instead of two

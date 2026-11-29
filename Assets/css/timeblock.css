@@ -8,7 +8,7 @@
 }
 
 .timeblock-panel .tb-empty {
-    color: #999;
+    color: var(--muted-foreground, #999);
     margin: 4px 0;
 }
 
@@ -18,7 +18,7 @@
 
 .timeblock-panel .tb-edit > summary {
     cursor: pointer;
-    color: #36c;
+    color: var(--primary, #36c);
 }
 
 .timeblock-panel .tb-form label {
@@ -45,7 +45,7 @@
     padding: 0 4px;
     margin-right: 4px;
     border-radius: 3px;
-    background: #eef3fb;
-    color: #36c;
+    background: var(--secondary, #eef3fb);
+    color: var(--secondary-foreground, #36c);
     white-space: nowrap;
 }

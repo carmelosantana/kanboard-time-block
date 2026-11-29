@@ -7,5 +7,8 @@
     "homepage": "https://github.com/carmelosantana/kanboard-time-block",
     "kanboard_version": ">=1.2.47",
     "php_version": ">=8.4",
-    "recommends": [ { "plugin": "CalendarPlugin", "min_version": "1.2.0", "reason": "renders time blocks on the calendar week/day views" } ]
+    "recommends": [
+        { "plugin": "CalendarPlugin", "min_version": "1.2.0", "reason": "renders time blocks on the calendar week/day views" },
+        { "plugin": "Harbor", "min_version": "2.3.0", "reason": "provides theme tokens for the task panel and board badge" }
+    ]
 }
