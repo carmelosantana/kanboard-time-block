@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 — 2026-12-11
+
+- The task panel opens and closes like its neighbours.
+- Clear is a plain button.
+
 ## 1.1.0 — 2026-11-30
 
 - Use Harbor 2.3.0 color tokens for the task panel and board badge, with the

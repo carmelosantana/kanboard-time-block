@@ -8,8 +8,8 @@
  */
 $tb_block = $this->timeBlock->get($task['id']);
 ?>
-<div class="accordion-section timeblock-panel">
-    <div class="accordion-title"><?= t('Time block') ?></div>
+<details class="accordion-section timeblock-panel" open>
+    <summary class="accordion-title"><?= t('Time block') ?></summary>
     <div class="accordion-content">
         <?php if ($tb_block !== null): ?>
             <p class="tb-current">🗓 <?= $this->text->e($this->timeBlock->formatRange($tb_block)) ?></p>
@@ -43,8 +43,8 @@ $tb_block = $this->timeBlock->get($task['id']);
                   class="tb-clear-form"
                   action="<?= $this->url->href('TimeBlockController', 'clear', array('plugin' => 'TimeBlock', 'task_id' => $task['id'])) ?>">
                 <?= $this->form->csrf() ?>
-                <button type="submit" class="btn btn-red"><?= t('Clear') ?></button>
+                <button type="submit" class="btn"><?= t('Clear') ?></button>
             </form>
         <?php endif ?>
     </div>
-</div>
+</details>
