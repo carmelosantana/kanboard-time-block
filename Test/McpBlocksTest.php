@@ -299,6 +299,9 @@ class McpBlocksTest extends Base
     /** Catches: any write behind the tool that read-only tokens may call. */
     public function testReadsWriteNothing(): void
     {
+        if (DB_DRIVER !== 'sqlite') {
+            $this->markTestSkipped('Counts writes with SQLite\'s total_changes().');
+        }
         $this->set();
         $writes = fn (): int => (int) $this->container['db']->getConnection()->query('SELECT total_changes()')->fetchColumn();
         $before = $writes();
