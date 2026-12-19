@@ -34,6 +34,15 @@ class TimeBlockControllerTest extends Base
         $this->assertNull(TimeBlockController::parseTimes('2026-07-14', '14:00', '14:00'));
     }
 
+    /** Reproduces: strtotime() accepted relative words and rolled 31 February over to 3 March. */
+    public function testParseTimesRejectsAnythingButARealDayAndTime(): void
+    {
+        $this->assertNull(TimeBlockController::parseTimes('2026-07-14', '14:00', '16:00 +5 days'));
+        $this->assertNull(TimeBlockController::parseTimes('2026-02-31', '14:00', '16:00'));
+        $this->assertNull(TimeBlockController::parseTimes('tomorrow', '14:00', '16:00'));
+        $this->assertNotNull(TimeBlockController::parseTimes(' 2026-07-14 ', '14:00:00', '16:00:30'), 'browsers may post seconds');
+    }
+
     // ── ACL gate ──────────────────────────────────────────────────────────────
 
     private function stubNonAdminUser(int $userId): void
@@ -75,6 +84,8 @@ class TimeBlockControllerTest extends Base
 
         $this->stubTaskIdRequest($tid);
 
+        // Plugin.php registers it.
+        $this->container['timeBlockModel'] = fn ($c) => new \Kanboard\Plugin\TimeBlock\Model\TimeBlockModel($c);
         $controller = new TimeBlockController($this->container);
 
         $this->expectException(AccessForbiddenException::class);

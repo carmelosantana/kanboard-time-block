@@ -1,7 +1,7 @@
 {
     "name": "TimeBlock",
     "description": "Give a task one planned start+end time block — shown on the task page and board, and contributed to CalendarPlugin's week/day views.",
-    "version": "1.1.1",
+    "version": "1.2.0",
     "author": "Carmelo Santana",
     "license": "MIT",
     "homepage": "https://github.com/carmelosantana/kanboard-time-block",
@@ -9,6 +9,7 @@
     "php_version": ">=8.4",
     "recommends": [
         { "plugin": "CalendarPlugin", "min_version": "1.2.0", "reason": "renders time blocks on the calendar week/day views" },
-        { "plugin": "Harbor", "min_version": "2.3.0", "reason": "provides theme tokens for the task panel and board badge" }
+        { "plugin": "Harbor", "min_version": "2.3.0", "reason": "provides theme tokens for the task panel and board badge" },
+        { "plugin": "McpServer", "min_version": "0.7.0", "reason": "lets agents read and plan time blocks" }
     ]
 }

@@ -42,7 +42,7 @@ If either key is absent, the task has no block. Setting a block writes both
 keys together; clearing removes both. `TimeBlockModel::set()` rejects (and
 does not persist) an end time that isn't strictly later than the start time —
 the same rule is enforced server-side by the controller's date/time parser
-(`TimeBlockController::parseTimes()`) before the model is ever called.
+(`TimeBlockModel::parseTimes()`) before the model is ever called.
 
 ## Calendar integration
 
@@ -64,6 +64,24 @@ and requested date range. Events are:
 absent or older than 1.2.0, the task-page panel and board badge are fully
 functional on their own — you simply won't see time blocks reflected on a
 calendar view.
+
+## MCP tools
+
+With the [McpServer](https://github.com/carmelosantana/kanboard-mcp-server)
+plugin 0.7.0 or later, agents can read and plan time blocks. Without it nothing
+changes.
+
+| Tool | Actions | Who |
+|---|---|---|
+| `timeblock_plan` | `list`, `get` | `list` covers the active projects the caller belongs to. `get` needs access to the task. Read-only tokens may call it. |
+| `timeblock_set` | `set`, `unset` | Whoever may edit the task |
+
+- Dates and times are in the timezone of the account the token belongs to, as
+  on the task page.
+- `set` replaces the task's block. `set` and `unset` both return the `previous`
+  block, so it can be set again.
+- `list` returns blocks that start in the range, 366 days at most, in pages.
+- Overlaps are not checked.
 
 ## Install
 

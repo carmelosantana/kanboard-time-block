@@ -20,6 +20,48 @@ class TimeBlockModel extends Base
     const KEY_END   = 'timeblock_end';
 
     /**
+     * Compose a date + start time + end time into two unix timestamps.
+     *
+     * Returns null unless the date is a real YYYY-MM-DD, both times are 24-hour HH:MM
+     * (browsers may add seconds) and the end is strictly after the start.
+     */
+    public static function parseTimes(string $date, string $start, string $end): ?array
+    {
+        $date  = trim($date);
+        $start = trim($start);
+        $end   = trim($end);
+
+        if (! self::isDate($date)) {
+            return null;
+        }
+        foreach (array($start, $end) as $time) {
+            if (preg_match('/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/D', $time) !== 1) {
+                return null;
+            }
+        }
+
+        $startTs = strtotime($date . ' ' . $start);
+        $endTs   = strtotime($date . ' ' . $end);
+
+        return $endTs > $startTs ? array('start' => $startTs, 'end' => $endTs) : null;
+    }
+
+    /** True for a real calendar date written YYYY-MM-DD. */
+    public static function isDate(string $date): bool
+    {
+        $parsed = \DateTime::createFromFormat('!Y-m-d', $date);
+
+        return $parsed !== false && $parsed->format('Y-m-d') === $date;
+    }
+
+    /** Whether the signed-in person may edit this task: core's rule, with a custom role's "only assigned tasks" limit. */
+    public function canEdit(array $task): bool
+    {
+        return $this->helper->user->hasProjectAccess('TaskModificationController', 'edit', $task['project_id'])
+            && $this->helper->projectRole->canUpdateTask($task);
+    }
+
+    /**
      * Return the task's block as ['start'=>int, 'end'=>int], or null if unset.
      */
     public function get(int $taskId): ?array
@@ -101,14 +143,44 @@ class TimeBlockModel extends Base
     /**
      * calendarEventSources provider body (spec §1).
      *
-     * Returns FullCalendar event objects for every task the user may access
-     * whose timeblock_start falls in [$rangeStart, $rangeEnd), honoring the
-     * calendar $filters where meaningful. Access control is THIS source's job —
-     * CalendarPlugin does not re-check.
+     * Returns FullCalendar event objects for the blocks blocksInRange() finds.
+     * Access control is THIS source's job — CalendarPlugin does not re-check.
      *
-     * @param array $filters ['project_ids'=>int[], 'assignee_id'=>int, 'category_id'=>int, 'column_id'=>int, 'hide_completed'=>bool]
+     * @param array $filters see blocksInRange()
      */
     public function blocksForCalendar(int $userId, array $filters, int $rangeStart, int $rangeEnd): array
+    {
+        $events = array();
+        foreach ($this->blocksInRange($userId, $filters, $rangeStart, $rangeEnd) as $block) {
+            $events[] = array(
+                'id'     => 'timeblock-' . $block['task_id'],
+                'title'  => $block['title'],
+                'start'  => date('c', $block['start']),
+                'end'    => date('c', $block['end']),
+                'allDay' => false,
+                'color'  => $this->colorModel->getBorderColor($block['color_id']),
+                'url'    => $this->helper->url->to('TaskViewController', 'show', array(
+                    'task_id'    => $block['task_id'],
+                    'project_id' => $block['project_id'],
+                )),
+                'extendedProps' => array(
+                    'project' => (string) $block['project_id'],
+                    'badges'  => array(),
+                ),
+            );
+        }
+
+        return $events;
+    }
+
+    /**
+     * The complete blocks on every task the user may access whose timeblock_start
+     * falls in [$rangeStart, $rangeEnd), honoring the $filters.
+     *
+     * @param array $filters ['project_ids'=>int[], 'assignee_id'=>int, 'category_id'=>int, 'column_id'=>int, 'hide_completed'=>bool]
+     * @return list<array{task_id:int, title:string, project_id:int, owner_id:int, color_id:string, start:int, end:int}>
+     */
+    public function blocksInRange(int $userId, array $filters, int $rangeStart, int $rangeEnd): array
     {
         $projectIds = $this->accessibleProjectIds($userId);
 
@@ -168,7 +240,7 @@ class TimeBlockModel extends Base
             $ends[(int) $er['task_id']] = (int) $er['value'];
         }
 
-        $events = array();
+        $blocks = array();
         foreach ($rows as $r) {
             $taskId = (int) $r['task_id'];
 
@@ -189,28 +261,18 @@ class TimeBlockModel extends Base
                 continue;
             }
 
-            $start = (int) $r['start_ts'];
-            $end   = $ends[$taskId];
-
-            $events[] = array(
-                'id'     => 'timeblock-' . $taskId,
-                'title'  => $r['title'],
-                'start'  => date('c', $start),
-                'end'    => date('c', $end),
-                'allDay' => false,
-                'color'  => $this->colorModel->getBorderColor($r['color_id']),
-                'url'    => $this->helper->url->to('TaskViewController', 'show', array(
-                    'task_id'    => $taskId,
-                    'project_id' => (int) $r['project_id'],
-                )),
-                'extendedProps' => array(
-                    'project' => (string) $r['project_id'],
-                    'badges'  => array(),
-                ),
+            $blocks[] = array(
+                'task_id'    => $taskId,
+                'title'      => $r['title'],
+                'project_id' => (int) $r['project_id'],
+                'owner_id'   => (int) $r['owner_id'],
+                'color_id'   => $r['color_id'],
+                'start'      => (int) $r['start_ts'],
+                'end'        => $ends[$taskId],
             );
         }
 
-        return $events;
+        return $blocks;
     }
 
     /**
@@ -221,7 +283,7 @@ class TimeBlockModel extends Base
      * This intentionally differs from CalendarPlugin's own accessibleProjectIds,
      * which does include the app-admin see-all bypass.
      */
-    protected function accessibleProjectIds(int $userId): array
+    public function accessibleProjectIds(int $userId): array
     {
         return array_map('intval', $this->projectPermissionModel->getActiveProjectIds($userId));
     }
