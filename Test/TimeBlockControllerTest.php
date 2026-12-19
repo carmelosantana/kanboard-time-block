@@ -84,6 +84,8 @@ class TimeBlockControllerTest extends Base
 
         $this->stubTaskIdRequest($tid);
 
+        // Plugin.php registers it.
+        $this->container['timeBlockModel'] = fn ($c) => new \Kanboard\Plugin\TimeBlock\Model\TimeBlockModel($c);
         $controller = new TimeBlockController($this->container);
 
         $this->expectException(AccessForbiddenException::class);

@@ -113,7 +113,7 @@ final class McpBlocks extends Base
     private function assertEditable(array $args): void
     {
         $this->caller();
-        if (! $this->helper->user->hasProjectAccess('TaskModificationController', 'edit', $this->task($args)['project_id'])) {
+        if (! $this->timeBlockModel->canEdit($this->task($args))) {
             throw new AccessDeniedException();
         }
     }

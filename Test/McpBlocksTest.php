@@ -128,6 +128,48 @@ class McpBlocksTest extends Base
         $this->assertSame($before, $this->metadata());
     }
 
+    /**
+     * Catches: ignoring a custom role's "Update only assigned tasks" rule, over MCP or on the task page.
+     */
+    public function testARoleLimitedToItsOwnTasksPlansOnlyThose(): void
+    {
+        $this->users['limited'] = (int) $this->container['userModel']->create(array('username' => 'limited', 'password' => 'x1234567', 'role' => 'app-user'));
+        $role = (int) $this->container['projectRoleModel']->create($this->projectId, 'own tasks');
+        $this->container['projectRoleRestrictionModel']->create($this->projectId, $role, \Kanboard\Model\ProjectRoleRestrictionModel::RULE_TASK_UPDATE_ASSIGNED);
+        $this->container['projectUserRoleModel']->addUser($this->projectId, $this->users['limited'], 'own tasks');
+        $own = $this->task('Mine', array('owner_id' => $this->users['limited']));
+        $this->set();
+        $this->signIn('limited');
+        $before = $this->metadata();
+
+        $this->assertDenied(fn () => $this->set('2026-08-01'));
+        $this->assertDenied(fn () => $this->call('unsetBlock', array('task_id' => $this->taskId)));
+        foreach (array('save', 'clear') as $action) {
+            $this->assertFalse($this->press($action, $this->taskId), $action);
+        }
+        $this->assertSame($before, $this->metadata());
+
+        $this->assertNotNull($this->set('2026-08-01', '10:00', '11:00', $own)['block']);
+        $this->assertTrue($this->press('clear', $own));
+        $this->assertTrue($this->press('save', $own));
+        $this->assertNotNull($this->call('getBlock', array('task_id' => $own))['block']);
+    }
+
+    /** Press a button of the task page's form. False when the page refuses. */
+    private function press(string $action, int $taskId): bool
+    {
+        $this->container['request'] = new \Kanboard\Core\Http\Request($this->container, array('REQUEST_METHOD' => 'POST'), array('task_id' => (string) $taskId), array(
+            'csrf_token' => $this->container['token']->getCSRFToken(), 'date' => '2026-09-01', 'start_time' => '09:00', 'end_time' => '10:00',
+        ), array(), array());
+        $this->container['response'] = $this->createMock(\Kanboard\Core\Http\Response::class);
+        try {
+            (new \Kanboard\Plugin\TimeBlock\Controller\TimeBlockController($this->container))->$action();
+            return true;
+        } catch (\Kanboard\Core\Controller\AccessForbiddenException) {
+            return false;
+        }
+    }
+
     /** Catches: losing the replaced block, or returning one that does not restore it. */
     public function testPreviousRestoresAReplacedBlock(): void
     {

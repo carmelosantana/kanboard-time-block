@@ -22,7 +22,7 @@ class TimeBlockController extends BaseController
     {
         $task = $this->getTask();
 
-        if (! $this->helper->user->hasProjectAccess('TaskModificationController', 'edit', $task['project_id'])) {
+        if (! $this->timeBlockModel->canEdit($task)) {
             throw new AccessForbiddenException();
         }
 
@@ -52,7 +52,7 @@ class TimeBlockController extends BaseController
     {
         $task = $this->getTask();
 
-        if (! $this->helper->user->hasProjectAccess('TaskModificationController', 'edit', $task['project_id'])) {
+        if (! $this->timeBlockModel->canEdit($task)) {
             throw new AccessForbiddenException();
         }
 

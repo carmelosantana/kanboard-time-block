@@ -54,6 +54,13 @@ class TimeBlockModel extends Base
         return $parsed !== false && $parsed->format('Y-m-d') === $date;
     }
 
+    /** Whether the signed-in person may edit this task: core's rule, with a custom role's "only assigned tasks" limit. */
+    public function canEdit(array $task): bool
+    {
+        return $this->helper->user->hasProjectAccess('TaskModificationController', 'edit', $task['project_id'])
+            && $this->helper->projectRole->canUpdateTask($task);
+    }
+
     /**
      * Return the task's block as ['start'=>int, 'end'=>int], or null if unset.
      */
