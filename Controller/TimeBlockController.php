@@ -4,6 +4,7 @@ namespace Kanboard\Plugin\TimeBlock\Controller;
 
 use Kanboard\Controller\BaseController;
 use Kanboard\Core\Controller\AccessForbiddenException;
+use Kanboard\Plugin\TimeBlock\Model\TimeBlockModel;
 
 /**
  * TimeBlock controller.
@@ -64,30 +65,10 @@ class TimeBlockController extends BaseController
         $this->redirectToTask($taskId, (int) $task['project_id']);
     }
 
-    /**
-     * Compose a date + start time + end time into two unix timestamps.
-     * Returns null when any field is empty or end is not strictly after start.
-     *
-     * Static + HTTP-free so it is unit-testable without a request.
-     */
+    /** See TimeBlockModel::parseTimes(), which the MCP tools share. */
     public static function parseTimes(string $date, string $start, string $end): ?array
     {
-        $date  = trim($date);
-        $start = trim($start);
-        $end   = trim($end);
-
-        if ($date === '' || $start === '' || $end === '') {
-            return null;
-        }
-
-        $startTs = strtotime($date . ' ' . $start);
-        $endTs   = strtotime($date . ' ' . $end);
-
-        if ($startTs === false || $endTs === false || $endTs <= $startTs) {
-            return null;
-        }
-
-        return array('start' => $startTs, 'end' => $endTs);
+        return TimeBlockModel::parseTimes($date, $start, $end);
     }
 
     private function redirectToTask(int $taskId, int $projectId): void

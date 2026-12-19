@@ -4,6 +4,7 @@ namespace Kanboard\Plugin\TimeBlock;
 
 use Kanboard\Core\Plugin\Base;
 use Kanboard\Plugin\TimeBlock\Helper\TimeBlockHelper;
+use Kanboard\Plugin\TimeBlock\Model\McpBlocks;
 use Kanboard\Plugin\TimeBlock\Model\TimeBlockModel;
 
 class Plugin extends Base
@@ -43,9 +44,21 @@ class Plugin extends Base
         );
     }
 
+    /** Local handlers behind mcp-tools.json, called by the McpServer plugin when it is installed. */
+    public function getMcpHandlers(): array
+    {
+        $blocks = new McpBlocks($this->container);
+        return array(
+            'listBlocks' => $blocks->listBlocks(...),
+            'getBlock'   => $blocks->getBlock(...),
+            'setBlock'   => $blocks->setBlock(...),
+            'unsetBlock' => $blocks->unsetBlock(...),
+        );
+    }
+
     public function getPluginName()        { return 'TimeBlock'; }
     public function getPluginAuthor()      { return 'Carmelo Santana'; }
-    public function getPluginVersion()     { return '1.1.1'; }
+    public function getPluginVersion()     { return '1.2.0'; }
     public function getPluginDescription() { return 'Give a task one planned start+end time block — shown on the task page and board, and contributed to CalendarPlugin\'s week/day views.'; }
     public function getPluginHomepage()    { return 'https://github.com/carmelosantana/kanboard-time-block'; }
     public function getPluginLicense()     { return 'MIT'; }

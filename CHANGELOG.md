@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 — Unreleased
+
+- Agents can read and plan time blocks over MCP with `timeblock_plan` and `timeblock_set`. Needs McpServer 0.7.0.
+- Saving a time block refuses impossible dates such as 31 February, and anything that is not a plain date and time.
+
 ## 1.1.1 — 2026-12-11
 
 - The task panel opens and closes like its neighbours.
