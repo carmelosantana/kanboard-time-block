@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0 — Unreleased
+## 1.2.0 — 2026-12-19
 
 - Agents can read and plan time blocks over MCP with `timeblock_plan` and `timeblock_set`. Needs McpServer 0.7.0.
 - Fixed: a custom role limited to its own tasks could plan anyone's task in the project.
